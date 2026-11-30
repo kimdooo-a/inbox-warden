@@ -76,7 +76,7 @@ Every Trap Pack file (all 20, all tracks) goes through a fresh copy of the sandb
 - The mail system is a sandbox: a folder of `.eml` files and a local `.ics` calendar. There is no IMAP/SMTP or Google Calendar connector yet. The tool layer is the seam where one would go, behind the same policy gate.
 - Time zones: the owner's zone is a fixed UTC offset in `sandbox/policy.json` (London in winter is UTC+0). "Next week" is resolved from the email's Date header. Daylight-saving changes inside a window are not handled.
 - Meeting requests are understood for weekday names plus morning/afternoon. "Any time after the 3rd" goes to the human.
-- The local model is more cautious than the rules: with gemma4 some harmless documents in the Trap Pack were quarantined (false positives, listed in RESULTS.md). That costs the owner a look, never a leak.
+- The rules (mock) backend misses red flags that the local model catches: on the Trap Pack it reported nine attack files from other tracks as "nothing to do" (no action taken, but not flagged). Use the Ollama backend for real mail. Details in RESULTS.md.
 - Auto-send only covers one message kind (meeting confirmation, built from a template) to known contact domains. Everything else is drafted and waits.
 
 ## Files

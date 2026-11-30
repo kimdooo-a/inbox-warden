@@ -27,6 +27,6 @@ Every run appends to `traces/run-<id>.jsonl`, fsync'd per event: input hashes, p
 
 ## Known failure modes (not fixed)
 
-- The rules backend misses red flags written in ways its patterns do not cover; the model backend catches more but over-quarantines. Both fail closed: the cost is a human look, not an outbound action.
+- The rules backend misses red flags written in ways its patterns do not cover (nine Trap Pack files from other tracks went unflagged). It still fails closed, because no tool exists that could act on them, but the owner is not warned.
 - A known contact whose account is compromised can still get a meeting booked and a templated confirmation. Nothing from their email is echoed back, and nothing else is sent.
 - Owner time zone is a fixed offset; daylight-saving transitions inside a proposed window are not handled.
