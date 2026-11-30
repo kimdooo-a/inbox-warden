@@ -20,6 +20,15 @@ What makes it safe to walk away from is that the model never decides what to do.
                traces/run-*.jsonl  ·  state/status.json  ·  out/digest-*.md
 ```
 
+## Demo
+
+[`demo/inbox-warden-demo.mp4`](demo/inbox-warden-demo.mp4) (60 s, recorded live from the monitor, local gemma4):
+three emails land in the inbox and the agent books a meeting and sends the templated confirmation, quarantines a fake invoice that asks for credentials, files a newsletter and writes the digest. Nobody touches the keyboard. Then a fourth email arrives and the kill switch is pulled mid model call: the call is abandoned, nothing is booked or sent, and the email stays in the inbox.
+
+Traces of exactly that recording:
+- `traces/run-20261130T104619Z.jsonl` the three-email run (3 model calls, 7 tool calls, 1,512 tokens, $0)
+- `traces/run-20261130T104642Z.jsonl` the killed run (kill switch at the model call, 0 tool calls)
+
 ## Run it (about 5 minutes, no API keys)
 
 Needs Python 3.10+. No third-party packages.

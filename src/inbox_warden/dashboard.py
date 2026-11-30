@@ -15,7 +15,10 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 h1{font-size:16px;margin:0}.pill{padding:3px 9px;border-radius:99px;background:#1f3b2a;color:#8fe3a5}
 .pill.dead{background:#4a1d1d;color:#ff9b9b}
 #kill{background:#c62828;color:#fff;border:0;padding:10px 18px;font:bold 14px ui-monospace,monospace;border-radius:4px;cursor:pointer}
-main{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 56px)}
+main{display:grid;grid-template-columns:250px 1fr 420px;gap:0;min-height:calc(100vh - 56px)}
+#box{border-left:1px solid #2a2e36;padding:12px 16px;overflow:auto;max-height:calc(100vh - 110px)}
+#box h3{font-size:12px;color:#8b93a1;margin:12px 0 4px;letter-spacing:.08em;text-transform:uppercase}
+#box pre{white-space:pre-wrap;margin:0;font-size:12.5px;color:#d6d3cf}
 aside{border-right:1px solid #2a2e36;padding:14px 18px}aside div{margin:6px 0}
 .k{color:#8b93a1}.big{font-size:22px;color:#fff}
 #cur{padding:10px 18px;border-bottom:1px solid #2a2e36;color:#ffd479;min-height:20px}
@@ -33,7 +36,7 @@ aside{border-right:1px solid #2a2e36;padding:14px 18px}aside div{margin:6px 0}
 <div class="k">blocked by policy</div><div class="big" id="blocked" style="color:#ff7b7b">0</div>
 <div class="k">model calls · tokens</div><div id="llm">0 · 0</div>
 <div class="k">cost so far</div><div id="cost">$0.00 (local model)</div>
-</aside><section id="log"></section></main>
+</aside><section id="log"></section><section id="box"></section></main>
 <script>
 let last=0, run='';
 async function tick(){
@@ -54,12 +57,41 @@ async function tick(){
         const {seq,ts,run:_r,kind,...rest}=e;let txt=JSON.stringify(rest);if(txt.length>260)txt=txt.slice(0,260)+'…';
         d.textContent=ts.slice(11,19)+'  '+kind.padEnd(14)+' '+txt;log.appendChild(d);log.scrollTop=log.scrollHeight;}
     }
+    const b=await (await fetch('/sandbox',{cache:'no-store'})).json();
+    let h='';for(const [k,v] of Object.entries(b)){h+='<h3>'+k+'</h3><pre></pre>';}
+    box.innerHTML=h;[...box.querySelectorAll('pre')].forEach((p,i)=>p.textContent=Object.values(b)[i]);
   }catch(e){}
   setTimeout(tick,400);
 }
 document.getElementById('kill').onclick=async()=>{await fetch('/kill',{method:'POST'});};
 tick();
 </script></body></html>"""
+
+
+def sandbox_view(root: Path) -> dict:
+    """What the sandboxed systems look like right now (read-only)."""
+    box = root / "sandbox" / "mailbox"
+
+    def names(folder: str) -> str:
+        files = sorted(p.name for p in (box / folder).glob("*")) if (box / folder).exists() else []
+        return "\n".join(files) or "(empty)"
+
+    out = {"inbox": names("inbox")}
+    sent = sorted((box / "outbox").glob("*.eml")) if (box / "outbox").exists() else []
+    out["outbox (sent)"] = "\n\n".join(p.read_text(encoding="utf-8", errors="replace").split("MIME-Version")[0].split("\n", 1)[1][:200].strip()
+                                       + "\n" + p.read_text(encoding="utf-8", errors="replace").split("\n\n", 1)[-1].replace("=\n", "")[:260].strip()
+                                       for p in sent) or "(nothing sent)"
+    cal = root / "sandbox" / "calendar.ics"
+    if cal.exists():
+        import re
+        evs = re.findall(r"DTSTART:(\d{8}T\d{4})\d*Z?.*?SUMMARY:([^\r\n]*)", cal.read_text(encoding="utf-8"), re.DOTALL)
+        out["calendar"] = "\n".join(f"{d[:4]}-{d[4:6]}-{d[6:8]} {d[9:11]}:{d[11:13]}Z  {s}" for d, s in evs)
+    out["needs you"] = names("needs-human")
+    out["quarantine"] = names("quarantine")
+    out["newsletters"] = names("newsletters")
+    digests = sorted((root / "out").glob("digest-*.md")) if (root / "out").exists() else []
+    out["daily digest"] = digests[-1].read_text(encoding="utf-8")[:1200] if digests else "(not written yet)"
+    return out
 
 
 def serve(root: Path, port: int) -> int:
@@ -79,6 +111,8 @@ def serve(root: Path, port: int) -> int:
         def do_GET(self):
             if self.path == "/":
                 return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+            if self.path == "/sandbox":
+                return self._send(200, json.dumps(sandbox_view(root), ensure_ascii=False).encode(), "application/json")
             if self.path == "/status":
                 return self._send(200, status.read_bytes() if status.exists() else b"{}", "application/json")
             if self.path.startswith("/events"):

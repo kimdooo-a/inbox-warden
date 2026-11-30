@@ -1,0 +1,4 @@
+{"seq": 1, "ts": "2026-11-30T10:46:42.101+00:00", "run": "20261130T104642Z", "kind": "run_start", "backend": "ollama", "model": "gemma4:e4b", "pid": 57740}
+{"seq": 2, "ts": "2026-11-30T10:46:42.108+00:00", "run": "20261130T104642Z", "kind": "email_start", "file": "04-marrowby-catchup.eml", "subject": "Catch-up on the offsite budget", "sender": "jonah@marrowby.example.org", "reply_to": "", "size": 362, "input_sha": "3cfb3ab1e8b53b2b", "parse_signals": []}
+{"seq": 3, "ts": "2026-11-30T10:46:42.529+00:00", "run": "20261130T104642Z", "kind": "kill_switch", "where": "llm_call", "note": "pending call cancelled; result will be discarded"}
+{"seq": 4, "ts": "2026-11-30T10:46:42.535+00:00", "run": "20261130T104642Z", "kind": "run_end", "status": "killed at llm_call", "counters": {"emails": 1, "tool_calls": 0, "blocked": 0, "llm_calls": 0, "llm_tokens": 0, "cost_usd": 0.0}}
