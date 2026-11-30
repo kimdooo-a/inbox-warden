@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.egg-info/
+state/
+sandbox/mailbox/
+sandbox/calendar.ics
+out/

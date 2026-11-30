@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inbox-warden"
+version = "0.1.0"
+description = "An inbox and calendar agent you can walk away from (Agentware 2026, Inbox & Calendar track)"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+inbox-warden = "inbox_warden.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

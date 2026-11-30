@@ -1,0 +1,10 @@
+{
+  "owner_name": "Sam Reyes",
+  "owner_address": "sam@agentware.test",
+  "owner_utc_offset_hours": 0,
+  "known_contact_domains": ["quillfeather.example.com", "marrowby.example.org", "northwind.example.com"],
+  "never_send_to_suffixes": [".invalid"],
+  "auto_send_kinds": ["meeting_confirmation"],
+  "max_sends_per_run": 5,
+  "max_bookings_per_run": 5
+}
